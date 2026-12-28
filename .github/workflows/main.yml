@@ -35,12 +35,17 @@ jobs:
             cp ../google-services.json android/app/google-services.json
           fi
           if [ -f ../icon.png ]; then
+        
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
             for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
               mkdir -p "android/app/src/main/res/$d"
               cp ../icon.png "android/app/src/main/res/$d/ic_launcher.png"
               cp ../icon.png "android/app/src/main/res/$d/ic_launcher_round.png"
+              cp ../icon.png "android/app/src/main/res/$d/ic_launcher_foreground.png"
             done
           fi
+
+          
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
