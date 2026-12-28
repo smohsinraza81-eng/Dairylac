@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b32"><title>AMMAR &amp; BROTHER - DAIRYLAC Dealer Khata</title>
+<style>
+:root{--g:#123b32;--bg:#f3f6f4;--line:#dce5df;--muted:#66736d;--red:#b42318;--green:#067647}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,system-ui,sans-serif;color:#17211c}header{background:var(--g);color:#fff;padding:17px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d7e8df;font-size:13px}main{max-width:980px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:5px}.muted{color:var(--muted);font-size:13px}h2{font-size:18px;margin:0 0 12px}nav{display:flex;gap:7px;overflow:auto;margin:12px 0}button{border:0;border-radius:9px;padding:10px 13px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;font-size:14px}nav button,.secondary{background:#e7eee9;color:var(--g)}nav button.active{background:var(--g);color:#fff}label{display:block;font-size:13px;margin:9px 0 4px}input,select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font-size:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.dealer{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);gap:8px;cursor:pointer}.dealer:last-child{border:0}.dealer strong{display:block}.pill{font-size:12px;border-radius:20px;padding:4px 8px;background:#eaf2ed;white-space:nowrap}.due{color:var(--red)}.advance{color:var(--green)}.notice{background:#fff8e6;border:1px solid #f4d58b;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}th{background:#f1f5f2}.back{margin-bottom:10px}.bigbalance{font-size:24px;font-weight:700;margin:5px 0}.empty{text-align:center;color:var(--muted);padding:22px 8px}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><h1>AMMAR &amp; BROTHER</h1><p>DAIRYLAC Dealer Khata</p></header>
+<main>
+<div class="notice">Data isi mobile/browser mein save hota hai. Safety ke liye Backup se CSV export karte rahen.</div>
+<section class="stats">
+<div class="stat"><small>Total Dealers</small><strong id="sCount">0 / 50</strong></div>
+<div class="stat"><small>Total Udhaar</small><strong id="sDue">Rs. 0</strong></div>
+<div class="stat"><small>Total Advance</small><strong id="sAdv">Rs. 0</strong></div>
+<div class="stat"><small>Total Profit</small><strong id="sProfit">Rs. 0</strong></div>
+</section>
+<nav>
+<button class="active" data-tab="home">Dealers</button><button data-tab="report">Monthly Report</button><button data-tab="backup">Backup</button>
+</nav>
+<section id="home" class="panel">
+<div class="dealer" style="background:#f0f6f2;border:1px solid #cbdcd1;border-radius:11px;padding:14px;margin-bottom:15px" onclick="openMaster()">
+ <div><strong style="font-size:18px">AMMAR &amp; BROTHER</strong><span class="muted">Main Dealer Account · Tamam dealers ka combined hisaab</span></div>
+ <div style="text-align:right"><strong id="masterBalance">Rs. 0</strong><span class="pill">Main Account</span></div>
+</div>
+<h2>Apne Dealers (Sub Dealers)</h2>
+<div class="grid">
+<div class="full"><label>Dealer ka naam</label><input id="newName" placeholder="Dealer ka naam likhein"></div>
+</div>
+<div class="actions"><button id="addDealer">+ Add Dealer</button><span class="muted" id="limitText">Aap maximum 50 dealers add kar sakte hain.</span></div>
+<div style="margin-top:14px"><input id="search" placeholder="Dealer search karein..."></div>
+<div id="dealerList"></div>
+</section>
+<section id="master" class="panel hidden">
+<button class="secondary back" id="masterBack">← Wapas Dealers par</button>
+<h2>AMMAR &amp; BROTHER — Main Dealer Account</h2>
+<p class="muted">Yahan tamam sub-dealers ka jama shuda business hisaab nazar aata hai. Har entry apne asal dealer ke naam ke saath hai.</p>
+<div class="stats" style="margin:12px 0">
+<div class="stat"><small>Total Mal / Sale</small><strong id="mSales">Rs. 0</strong></div>
+<div class="stat"><small>Total Payments Received</small><strong id="mPaid">Rs. 0</strong></div>
+<div class="stat"><small>Combined Balance</small><strong id="mBalance">Rs. 0</strong></div>
+<div class="stat"><small>Total Profit</small><strong id="mProfit">Rs. 0</strong></div>
+</div>
+<h2>Complete Main Account Statement</h2>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Sub Dealer</th><th>Type</th><th>Qty</th><th>Amount</th><th>Profit</th><th>Details</th></tr></thead><tbody id="masterEntries"></tbody></table></div>
+</section>
+<section id="detail" class="panel hidden">
+<button class="secondary back" id="backBtn">← Wapas Dealers par</button>
+<div class="actions" style="justify-content:space-between;align-items:center"><div><h2 id="dName">Dealer</h2><div class="muted" id="dNumber"></div></div><button class="secondary" id="editDealer">Edit Dealer</button></div>
+<div class="stats" style="margin:12px 0">
+<div class="stat"><small>Total Mal / Sale</small><strong id="dSales">Rs. 0</strong></div>
+<div class="stat"><small>Total Jama Payment</small><strong id="dPaid">Rs. 0</strong></div>
+<div class="stat"><small>Current Balance</small><strong id="dBalance">Rs. 0</strong><small id="dStatus"></small></div>
+<div class="stat"><small>Total Profit</small><strong id="dProfit">Rs. 0</strong></div>
+</div>
+<h2 style="margin-top:16px">Naya Daily Entry</h2>
+<div class="grid">
+<div><label>Date</label><input id="eDate" type="date"></div>
+<div><label>Entry Type</label><select id="eType"><option value="sale">Mal Diya / Sale</option><option value="payment">Payment Receive Hui</option></select></div>
+<div id="qtyBox"><label>Quantity (Bags)</label><input id="eQty" type="number" min="0" step=".01" placeholder="Misal: 100"></div>
+<div id="rateBox"><label>Sale Rate per Bag (Rs.)</label><input id="eRate" type="number" min="0" step=".01" placeholder="Misal: 5000"></div>
+<div id="costBox"><label>Company Cost per Bag (Rs.)</label><input id="eCost" type="number" min="0" step=".01" placeholder="Misal: 4700"></div>
+<div id="amountBox" class="full hidden"><label>Received Amount (Rs.)</label><input id="eAmount" type="number" min="0" step=".01" placeholder="Misal: 200000"></div>
+<div class="full"><label>Details / Receipt No. (Optional)</label><input id="eNote" placeholder="Product name, invoice, truck no. etc."></div>
+</div>
+<p class="muted" id="calcPreview">Sale amount aur profit quantity/rates se calculate honge.</p>
+<div class="actions"><button id="saveEntry">Save Entry</button></div>
+<h2 style="margin-top:22px">Dealer ka Complete Khata</h2>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Type</th><th>Qty</th><th>Amount</th><th>Profit</th><th>Details</th><th></th></tr></thead><tbody id="dealerEntries"></tbody></table></div>
+</section>
+<section id="report" class="panel hidden">
+<h2>Monthly Report</h2><div class="grid"><div><label>Month</label><input id="monthPick" type="month"></div></div>
+<div class="stats" style="margin-top:12px"><div class="stat"><small>Monthly Sale</small><strong id="rSales">0</strong></div><div class="stat"><small>Payments Received</small><strong id="rPaid">0</strong></div><div class="stat"><small>Monthly Profit</small><strong id="rProfit">0</strong></div><div class="stat"><small>Current Net Balance</small><strong id="rBalance">0</strong></div></div>
+<div class="tablewrap"><table><thead><tr><th>Dealer</th><th>Sale</th><th>Received</th><th>Profit</th><th>Balance</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+</section>
+<section id="backup" class="panel hidden"><h2>Backup / Export</h2><p class="muted">CSV file Excel mein open ho sakti hai.</p><div class="actions"><button id="exportAll">Export All Entries CSV</button><button class="secondary" id="exportDealer">Export Dealer List CSV</button></div></section>
+</main>
+<script>
+const KEY='dairylac_ledger_roman_v2';let db=JSON.parse(localStorage.getItem(KEY)||'null')||{dealers:[],entries:[]};let active=null;
+const $=id=>document.getElementById(id),num=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2}),rs=n=>'Rs. '+num(n);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bal(id){return db.entries.filter(x=>x.dealer===id).reduce((a,x)=>a+(x.type==='sale'?x.amount:-x.amount),0)}
+function sums(id){let e=db.entries.filter(x=>x.dealer===id);return {sale:e.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0),paid:e.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0),profit:e.reduce((a,x)=>a+x.profit,0)}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function show(tab){['home','detail','master','report','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
+function render(){
+ $('sCount').textContent=db.dealers.length+' / 50';let mb=db.entries.reduce((a,x)=>a+(x.type==='sale'?x.amount:-x.amount),0);$('masterBalance').textContent=(mb<0?'- ':'')+rs(Math.abs(mb));$('sDue').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,bal(d.id)),0));$('sAdv').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,-bal(d.id)),0));$('sProfit').textContent=rs(db.entries.reduce((a,x)=>a+x.profit,0));
+ $('addDealer').disabled=db.dealers.length>=50;$('limitText').textContent=db.dealers.length>=50?'Dealer limit poori ho gayi hai.':'Aap maximum 50 dealers add kar sakte hain.';
+ let q=$('search').value.toLowerCase();$('dealerList').innerHTML=db.dealers.filter(d=>d.name.toLowerCase().includes(q)||String(d.no).includes(q)).map(d=>{let b=bal(d.id);return `<div class="dealer" onclick="openDealer('${d.id}')"><div><strong>Dealer #${d.no} — ${esc(d.name)}</strong><span class="muted">Tap karein aur complete khata dekhein</span></div><div style="text-align:right"><strong class="${b>0?'due':b<0?'advance':''}">${rs(Math.abs(b))}</strong><span class="pill">${b>0?'Udhaar':b<0?'Advance':'Clear'}</span></div></div>`}).join('')||'<div class="empty">Abhi koi dealer add nahi hua. Upar naam likh kar Add Dealer dabayein.</div>';
+ renderReport();if(active)renderDetail();if(!$('master').classList.contains('hidden'))renderMaster();
+}
+$('addDealer').onclick=()=>{let name=$('newName').value.trim();if(!name)return alert('Dealer ka naam likhein.');if(db.dealers.length>=50)return alert('Maximum 50 dealers add ho sakte hain.');let no=db.dealers.length?Math.max(...db.dealers.map(d=>d.no))+1:1;let d={id:Date.now().toString(),no,name};db.dealers.push(d);$('newName').value='';persist();openDealer(d.id)};
+window.openDealer=id=>{active=id;show('detail');renderDetail()};
+window.openMaster=()=>{active=null;show('master');renderMaster()};
+function renderMaster(){
+ let sale=db.entries.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0),paid=db.entries.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0),profit=db.entries.reduce((a,x)=>a+x.profit,0),b=sale-paid;
+ $('mSales').textContent=rs(sale);$('mPaid').textContent=rs(paid);$('mBalance').textContent=(b<0?'- ':'')+rs(Math.abs(b));$('mBalance').className=b>0?'due':b<0?'advance':'';$('mProfit').textContent=rs(profit);
+ $('masterEntries').innerHTML=db.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).reverse().map(x=>`<tr><td>${x.date}</td><td>${esc(db.dealers.find(d=>d.id===x.dealer)?.name||'Dealer removed')}</td><td>${x.type==='sale'?'Mal Diya':'Payment Receive'}</td><td>${x.qty||'-'}</td><td>${rs(x.amount)}</td><td>${rs(x.profit)}</td><td>${esc(x.note||'')}</td></tr>`).join('')||'<tr><td colspan="7">Abhi koi transaction nahi.</td></tr>';
+}
+$('masterBack').onclick=()=>{show('home');render()};
+function renderDetail(){let d=db.dealers.find(x=>x.id===active);if(!d)return;let s=sums(active),b=bal(active);$('dName').textContent=d.name;$('dNumber').textContent='Dealer Number: '+d.no;$('dSales').textContent=rs(s.sale);$('dPaid').textContent=rs(s.paid);$('dBalance').textContent=(b<0?'- ':'')+rs(Math.abs(b));$('dBalance').className=b>0?'due':b<0?'advance':'';$('dStatus').textContent=b>0?'Dealer se lena hai (Udhaar)':b<0?'Dealer ka Advance aap ke paas hai':'Account Clear';$('dProfit').textContent=rs(s.profit);
+ $('dealerEntries').innerHTML=db.entries.filter(x=>x.dealer===active).slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.type==='sale'?'Mal Diya':'Payment Receive'}</td><td>${x.qty||'-'}</td><td>${rs(x.amount)}</td><td>${rs(x.profit)}</td><td>${esc(x.note||'')}</td><td><button class="secondary" onclick="delEntry('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7">Is dealer ka abhi koi transaction nahi.</td></tr>'}
+$('backBtn').onclick=()=>{active=null;show('home');render()};$('editDealer').onclick=()=>{let d=db.dealers.find(x=>x.id===active),n=prompt('Dealer ka naam edit karein:',d.name);if(n&&n.trim()){d.name=n.trim();persist()}};
+function toggleEntry(){let sale=$('eType').value==='sale';['qtyBox','rateBox','costBox'].forEach(id=>$(id).classList.toggle('hidden',!sale));$('amountBox').classList.toggle('hidden',sale);$('calcPreview').textContent=sale?'Sale Amount = Quantity × Sale Rate. Profit = Quantity × (Sale Rate − Company Cost).':'Yahan received payment enter karein; yeh dealer ke balance se minus hogi.'}
+$('eType').onchange=toggleEntry;['eQty','eRate','eCost'].forEach(id=>$(id).oninput=()=>{$('calcPreview').textContent='Sale: '+rs((+$('eQty').value||0)*(+$('eRate').value||0))+' | Profit: '+rs((+$('eQty').value||0)*((+$('eRate').value||0)-(+ $('eCost').value||0)))});
+$('saveEntry').onclick=()=>{let type=$('eType').value,qty=type==='sale'?+$('eQty').value:0,rate=type==='sale'?+$('eRate').value:0,cost=type==='sale'?+$('eCost').value:0,amount=type==='sale'?qty*rate:+$('eAmount').value;if(!active||!$('eDate').value||amount<=0||(type==='sale'&&(!qty||rate<=0||cost<0)))return alert('Date, quantity aur rates/amount sahi enter karein.');db.entries.push({id:Date.now().toString(),dealer:active,date:$('eDate').value,type,qty,amount,profit:type==='sale'?qty*(rate-cost):0,note:$('eNote').value.trim()});['eQty','eRate','eCost','eAmount','eNote'].forEach(id=>$(id).value='');persist();alert('Entry save ho gayi.')};
+window.delEntry=id=>{if(confirm('Kya yeh entry delete karni hai?')){db.entries=db.entries.filter(x=>x.id!==id);persist()}};
+function renderReport(){let m=$('monthPick').value,rows=db.dealers.map(d=>{let es=db.entries.filter(x=>x.dealer===d.id&&x.date.startsWith(m)),sale=es.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0),paid=es.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0),profit=es.reduce((a,x)=>a+x.profit,0);return {d,sale,paid,profit,b:bal(d.id)}});$('rSales').textContent=rs(rows.reduce((a,x)=>a+x.sale,0));$('rPaid').textContent=rs(rows.reduce((a,x)=>a+x.paid,0));$('rProfit').textContent=rs(rows.reduce((a,x)=>a+x.profit,0));let net=rows.reduce((a,x)=>a+x.b,0);$('rBalance').textContent=(net<0?'Advance ':'Udhaar ')+rs(Math.abs(net));$('reportRows').innerHTML=rows.filter(x=>x.sale||x.paid||x.b||x.profit).map(x=>`<tr><td>#${x.d.no} ${esc(x.d.name)}</td><td>${rs(x.sale)}</td><td>${rs(x.paid)}</td><td>${rs(x.profit)}</td><td>${x.b<0?'- ':''}${rs(Math.abs(x.b))}</td></tr>`).join('')}
+function csv(rows,name){let c='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('exportAll').onclick=()=>csv([['Date','Dealer','Type','Quantity','Amount','Profit','Details'],...db.entries.map(x=>[x.date,db.dealers.find(d=>d.id===x.dealer)?.name,x.type,x.qty,x.amount,x.profit,x.note])],'dairylac_entries.csv');
+$('exportDealer').onclick=()=>csv([['Dealer No','Name','Balance','Profit'],...db.dealers.map(d=>[d.no,d.name,bal(d.id),sums(d.id).profit])],'dairylac_dealers.csv');
+$('search').oninput=render;$('monthPick').onchange=renderReport;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new Date().toISOString().slice(0,7);toggleEntry();render();
+</script></body></html>
