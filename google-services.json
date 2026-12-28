@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "332430802811",
+    "project_id": "ammar-brother-dairylac-136c0",
+    "storage_bucket": "ammar-brother-dairylac-136c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:332430802811:android:d388e4a52a5bf4755707de",
+        "android_client_info": {
+          "package_name": "com.ammarbrother.khata"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBH2XN7Vv_LRV54g_ALO12HOtWt2DGqkEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
