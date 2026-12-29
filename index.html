@@ -113,4 +113,62 @@ $('exportAll').onclick=()=>csv([['Date','Dealer','Type','Quantity','Amount','Pro
 $('exportDealer').onclick=()=>csv([['Dealer No','Name','Balance','Profit'],...db.dealers.map(d=>[d.no,d.name,bal(d.id),sums(d.id).profit])],'dairylac_dealers.csv');
 $('search').oninput=render;$('monthPick').onchange=renderReport;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new Date().toISOString().slice(0,7);toggleEntry();render();
-</script></body></html>
+</script><script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    deleteDoc,
+    doc,
+    onSnapshot,
+    query,
+    orderBy,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAo82lslDkattmridGxZk8aJ3TyziuiffM",
+    authDomain: "ammar-brother-dairylac.firebaseapp.com",
+    projectId: "ammar-brother-dairylac",
+    storageBucket: "ammar-brother-dairylac.firebasestorage.app",
+    messagingSenderId: "71799930672",
+    appId: "1:71799930672:web:3117a14413b228414f92f5"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const khataRef = collection(db, "ammar_khata_entries");
+
+  // ورکر کا نام (پہلی بار پوچھ کر فون میں محفوظ کرے گا)
+  let workerName = localStorage.getItem("ammar_worker_name");
+  if (!workerName) {
+    workerName = prompt("اپنا نام لکھیں (ورکر کا نام):") || "Worker";
+    localStorage.setItem("ammar_worker_name", workerName);
+  }
+
+  // نئی انٹری سیو کرنے کا فنکشن
+  window.saveKhataOnline = async function (entryData) {
+    await addDoc(khataRef, {
+      ...entryData,
+      workerName,
+      createdAt: serverTimestamp()
+    });
+  };
+
+  // انٹری ڈیلیٹ کرنے کا فنکشن
+  window.deleteKhataOnline = async function (id) {
+    await deleteDoc(doc(db, "ammar_khata_entries", id));
+  };
+
+  // لائیو سنک: کوئی بھی ورکر کچھ بدلے تو سب کو فوراً نظر آئے
+  const q = query(khataRef, orderBy("createdAt", "desc"));
+  onSnapshot(q, (snapshot) => {
+    const entries = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    window.latestKhataEntries = entries;
+    if (typeof window.renderKhata === "function") {
+      window.renderKhata(entries);
+    }
+  });
+</script>
+</body></html>
