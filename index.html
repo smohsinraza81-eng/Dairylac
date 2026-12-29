@@ -78,52 +78,139 @@
 <section id="backup" class="panel hidden"><h2>Backup / Export</h2><p class="muted">CSV file Excel mein open ho sakti hai.</p><div class="actions"><button id="exportAll">Export All Entries CSV</button><button class="secondary" id="exportDealer">Export Dealer List CSV</button></div></section>
 </main>
 <script>
-const KEY='dairylac_ledger_roman_v2';let db=JSON.parse(localStorage.getItem(KEY)||'null')||{dealers:[],entries:[]};let active=null;
-const $=id=>document.getElementById(id),num=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2}),rs=n=>'Rs. '+num(n);
+const KEY='dairylac_ledger_roman_v2';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{dealers:[],entries:[]};
+let active=null;
+let isApplyingRemote=false;
+
+const $=id=>document.getElementById(id),
+      num=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2}),
+      rs=n=>'Rs. '+num(n);
+
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function bal(id){return db.entries.filter(x=>x.dealer===id).reduce((a,x)=>a+(x.type==='sale'?x.amount:-x.amount),0)}
 function sums(id){let e=db.entries.filter(x=>x.dealer===id);return {sale:e.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0),paid:e.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0),profit:e.reduce((a,x)=>a+x.profit,0)}}
-function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
-function show(tab){['home','detail','master','report','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
-function render(){
- $('sCount').textContent=db.dealers.length+' / 50';let mb=db.entries.reduce((a,x)=>a+(x.type==='sale'?x.amount:-x.amount),0);$('masterBalance').textContent=(mb<0?'- ':'')+rs(Math.abs(mb));$('sDue').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,bal(d.id)),0));$('sAdv').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,-bal(d.id)),0));$('sProfit').textContent=rs(db.entries.reduce((a,x)=>a+x.profit,0));
- $('addDealer').disabled=db.dealers.length>=50;$('limitText').textContent=db.dealers.length>=50?'Dealer limit poori ho gayi hai.':'Aap maximum 50 dealers add kar sakte hain.';
- let q=$('search').value.toLowerCase();$('dealerList').innerHTML=db.dealers.filter(d=>d.name.toLowerCase().includes(q)||String(d.no).includes(q)).map(d=>{let b=bal(d.id);return `<div class="dealer" onclick="openDealer('${d.id}')"><div><strong>Dealer #${d.no} — ${esc(d.name)}</strong><span class="muted">Tap karein aur complete khata dekhein</span></div><div style="text-align:right"><strong class="${b>0?'due':b<0?'advance':''}">${rs(Math.abs(b))}</strong><span class="pill">${b>0?'Udhaar':b<0?'Advance':'Clear'}</span></div></div>`}).join('')||'<div class="empty">Abhi koi dealer add nahi hua. Upar naam likh kar Add Dealer dabayein.</div>';
- renderReport();if(active)renderDetail();if(!$('master').classList.contains('hidden'))renderMaster();
+
+function persist(meta={}){
+  localStorage.setItem(KEY,JSON.stringify(db));
+  render();
+  if(!isApplyingRemote && typeof window.syncKhataToCloud==='function'){
+    window.syncKhataToCloud(db,meta);
+  }
 }
-$('addDealer').onclick=()=>{let name=$('newName').value.trim();if(!name)return alert('Dealer ka naam likhein.');if(db.dealers.length>=50)return alert('Maximum 50 dealers add ho sakte hain.');let no=db.dealers.length?Math.max(...db.dealers.map(d=>d.no))+1:1;let d={id:Date.now().toString(),no,name};db.dealers.push(d);$('newName').value='';persist();openDealer(d.id)};
+
+window.applyRemoteKhataState=function(remoteDb){
+  if(!remoteDb)return;
+  isApplyingRemote=true;
+  db={
+    dealers:Array.isArray(remoteDb.dealers)?remoteDb.dealers:[],
+    entries:Array.isArray(remoteDb.entries)?remoteDb.entries:[]
+  };
+  localStorage.setItem(KEY,JSON.stringify(db));
+  render();
+  isApplyingRemote=false;
+};
+
+function show(tab){['home','detail','master','report','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
+
+function render(){
+ $('sCount').textContent=db.dealers.length+' / 50';
+ let mb=db.entries.reduce((a,x)=>a+(x.type==='sale'?x.amount:-x.amount),0);
+ $('masterBalance').textContent=(mb<0?'- ':'')+rs(Math.abs(mb));
+ $('sDue').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,bal(d.id)),0));
+ $('sAdv').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,-bal(d.id)),0));
+ $('sProfit').textContent=rs(db.entries.reduce((a,x)=>a+x.profit,0));
+ $('addDealer').disabled=db.dealers.length>=50;
+ $('limitText').textContent=db.dealers.length>=50?'Dealer limit poori ho gayi hai.':'Aap maximum 50 dealers add kar sakte hain.';
+ let q=$('search').value.toLowerCase();
+ $('dealerList').innerHTML=db.dealers.filter(d=>d.name.toLowerCase().includes(q)||String(d.no).includes(q)).map(d=>{let b=bal(d.id);return `<div class="dealer" onclick="openDealer('${d.id}')"><div><strong>Dealer #${d.no} — ${esc(d.name)}</strong><span class="muted">Tap karein aur complete khata dekhein</span></div><div style="text-align:right"><strong class="${b>0?'due':b<0?'advance':''}">${rs(Math.abs(b))}</strong><span class="pill">${b>0?'Udhaar':b<0?'Advance':'Clear'}</span></div></div>`}).join('')||'<div class="empty">Abhi koi dealer add nahi hua. Upar naam likh kar Add Dealer dabayein.</div>';
+ renderReport();
+ if(active)renderDetail();
+ if(!$('master').classList.contains('hidden'))renderMaster();
+}
+
+$('addDealer').onclick=()=>{
+ let name=$('newName').value.trim();
+ if(!name)return alert('Dealer ka naam likhein.');
+ if(db.dealers.length>=50)return alert('Maximum 50 dealers add ho sakte hain.');
+ let no=db.dealers.length?Math.max(...db.dealers.map(d=>d.no))+1:1;
+ let d={id:Date.now().toString(),no,name,addedBy:localStorage.getItem('ammar_worker_name')||'Worker'};
+ db.dealers.push(d);
+ $('newName').value='';
+ persist({action:'add_dealer',dealerId:d.id});
+ openDealer(d.id);
+};
+
 window.openDealer=id=>{active=id;show('detail');renderDetail()};
 window.openMaster=()=>{active=null;show('master');renderMaster()};
+
 function renderMaster(){
- let sale=db.entries.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0),paid=db.entries.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0),profit=db.entries.reduce((a,x)=>a+x.profit,0),b=sale-paid;
- $('mSales').textContent=rs(sale);$('mPaid').textContent=rs(paid);$('mBalance').textContent=(b<0?'- ':'')+rs(Math.abs(b));$('mBalance').className=b>0?'due':b<0?'advance':'';$('mProfit').textContent=rs(profit);
- $('masterEntries').innerHTML=db.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).reverse().map(x=>`<tr><td>${x.date}</td><td>${esc(db.dealers.find(d=>d.id===x.dealer)?.name||'Dealer removed')}</td><td>${x.type==='sale'?'Mal Diya':'Payment Receive'}</td><td>${x.qty||'-'}</td><td>${rs(x.amount)}</td><td>${rs(x.profit)}</td><td>${esc(x.note||'')}</td></tr>`).join('')||'<tr><td colspan="7">Abhi koi transaction nahi.</td></tr>';
+ let sale=db.entries.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0),
+     paid=db.entries.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0),
+     profit=db.entries.reduce((a,x)=>a+x.profit,0),
+     b=sale-paid;
+ $('mSales').textContent=rs(sale);$('mPaid').textContent=rs(paid);
+ $('mBalance').textContent=(b<0?'- ':'')+rs(Math.abs(b));$('mBalance').className=b>0?'due':b<0?'advance':'';
+ $('mProfit').textContent=rs(profit);
+ $('masterEntries').innerHTML=db.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).reverse().map(x=>`<tr><td>${x.date}</td><td>${esc(db.dealers.find(d=>d.id===x.dealer)?.name||'Dealer removed')}</td><td>${x.type==='sale'?'Mal Diya':'Payment Receive'}</td><td>${x.qty||'-'}</td><td>${rs(x.amount)}</td><td>${rs(x.profit)}</td><td>${esc((x.note||'')+(x.workerName?' ['+x.workerName+']':''))}</td></tr>`).join('')||'<tr><td colspan="7">Abhi koi transaction nahi.</td></tr>';
 }
+
 $('masterBack').onclick=()=>{show('home');render()};
-function renderDetail(){let d=db.dealers.find(x=>x.id===active);if(!d)return;let s=sums(active),b=bal(active);$('dName').textContent=d.name;$('dNumber').textContent='Dealer Number: '+d.no;$('dSales').textContent=rs(s.sale);$('dPaid').textContent=rs(s.paid);$('dBalance').textContent=(b<0?'- ':'')+rs(Math.abs(b));$('dBalance').className=b>0?'due':b<0?'advance':'';$('dStatus').textContent=b>0?'Dealer se lena hai (Udhaar)':b<0?'Dealer ka Advance aap ke paas hai':'Account Clear';$('dProfit').textContent=rs(s.profit);
- $('dealerEntries').innerHTML=db.entries.filter(x=>x.dealer===active).slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.type==='sale'?'Mal Diya':'Payment Receive'}</td><td>${x.qty||'-'}</td><td>${rs(x.amount)}</td><td>${rs(x.profit)}</td><td>${esc(x.note||'')}</td><td><button class="secondary" onclick="delEntry('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7">Is dealer ka abhi koi transaction nahi.</td></tr>'}
-$('backBtn').onclick=()=>{active=null;show('home');render()};$('editDealer').onclick=()=>{let d=db.dealers.find(x=>x.id===active),n=prompt('Dealer ka naam edit karein:',d.name);if(n&&n.trim()){d.name=n.trim();persist()}};
+
+function renderDetail(){
+ let d=db.dealers.find(x=>x.id===active);if(!d)return;
+ let s=sums(active),b=bal(active);
+ $('dName').textContent=d.name;$('dNumber').textContent='Dealer Number: '+d.no;
+ $('dSales').textContent=rs(s.sale);$('dPaid').textContent=rs(s.paid);
+ $('dBalance').textContent=(b<0?'- ':'')+rs(Math.abs(b));$('dBalance').className=b>0?'due':b<0?'advance':'';
+ $('dStatus').textContent=b>0?'Dealer se lena hai (Udhaar)':b<0?'Dealer ka Advance aap ke paas hai':'Account Clear';
+ $('dProfit').textContent=rs(s.profit);
+ $('dealerEntries').innerHTML=db.entries.filter(x=>x.dealer===active).slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${x.type==='sale'?'Mal Diya':'Payment Receive'}</td><td>${x.qty||'-'}</td><td>${rs(x.amount)}</td><td>${rs(x.profit)}</td><td>${esc((x.note||'')+(x.workerName?' ['+x.workerName+']':''))}</td><td><button class="secondary" onclick="delEntry('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7">Is dealer ka abhi koi transaction nahi.</td></tr>';
+}
+
+$('backBtn').onclick=()=>{active=null;show('home');render()};
+$('editDealer').onclick=()=>{
+ let d=db.dealers.find(x=>x.id===active),n=prompt('Dealer ka naam edit karein:',d.name);
+ if(n&&n.trim()){d.name=n.trim();persist({action:'edit_dealer',dealerId:d.id})}
+};
+
 function toggleEntry(){let sale=$('eType').value==='sale';['qtyBox','rateBox','costBox'].forEach(id=>$(id).classList.toggle('hidden',!sale));$('amountBox').classList.toggle('hidden',sale);$('calcPreview').textContent=sale?'Sale Amount = Quantity × Sale Rate. Profit = Quantity × (Sale Rate − Company Cost).':'Yahan received payment enter karein; yeh dealer ke balance se minus hogi.'}
-$('eType').onchange=toggleEntry;['eQty','eRate','eCost'].forEach(id=>$(id).oninput=()=>{$('calcPreview').textContent='Sale: '+rs((+$('eQty').value||0)*(+$('eRate').value||0))+' | Profit: '+rs((+$('eQty').value||0)*((+$('eRate').value||0)-(+ $('eCost').value||0)))});
-$('saveEntry').onclick=()=>{let type=$('eType').value,qty=type==='sale'?+$('eQty').value:0,rate=type==='sale'?+$('eRate').value:0,cost=type==='sale'?+$('eCost').value:0,amount=type==='sale'?qty*rate:+$('eAmount').value;if(!active||!$('eDate').value||amount<=0||(type==='sale'&&(!qty||rate<=0||cost<0)))return alert('Date, quantity aur rates/amount sahi enter karein.');db.entries.push({id:Date.now().toString(),dealer:active,date:$('eDate').value,type,qty,amount,profit:type==='sale'?qty*(rate-cost):0,note:$('eNote').value.trim()});['eQty','eRate','eCost','eAmount','eNote'].forEach(id=>$(id).value='');persist();alert('Entry save ho gayi.')};
-window.delEntry=id=>{if(confirm('Kya yeh entry delete karni hai?')){db.entries=db.entries.filter(x=>x.id!==id);persist()}};
+$('eType').onchange=toggleEntry;
+['eQty','eRate','eCost'].forEach(id=>$(id).oninput=()=>{$('calcPreview').textContent='Sale: '+rs((+$('eQty').value||0)*(+$('eRate').value||0))+' | Profit: '+rs((+$('eQty').value||0)*((+$('eRate').value||0)-(+$('eCost').value||0)))});
+
+$('saveEntry').onclick=()=>{
+ let type=$('eType').value,qty=type==='sale'?+$('eQty').value:0,rate=type==='sale'?+$('eRate').value:0,cost=type==='sale'?+$('eCost').value:0,amount=type==='sale'?qty*rate:+$('eAmount').value;
+ if(!active||!$('eDate').value||amount<=0||(type==='sale'&&(!qty||rate<=0||cost<0)))return alert('Date, quantity aur rates/amount sahi enter karein.');
+ let workerName=localStorage.getItem('ammar_worker_name')||'Worker';
+ let entry={id:Date.now().toString(),dealer:active,date:$('eDate').value,type,qty,amount,profit:type==='sale'?qty*(rate-cost):0,note:$('eNote').value.trim(),workerName};
+ db.entries.push(entry);
+ ['eQty','eRate','eCost','eAmount','eNote'].forEach(id=>$(id).value='');
+ persist({action:'add_entry',entryId:entry.id});
+ alert('Entry save ho gayi.');
+};
+
+window.delEntry=id=>{
+ if(confirm('Kya yeh entry delete karni hai?')){
+  db.entries=db.entries.filter(x=>x.id!==id);
+  persist({action:'delete_entry',entryId:id});
+ }
+};
+
 function renderReport(){let m=$('monthPick').value,rows=db.dealers.map(d=>{let es=db.entries.filter(x=>x.dealer===d.id&&x.date.startsWith(m)),sale=es.filter(x=>x.type==='sale').reduce((a,x)=>a+x.amount,0),paid=es.filter(x=>x.type==='payment').reduce((a,x)=>a+x.amount,0),profit=es.reduce((a,x)=>a+x.profit,0);return {d,sale,paid,profit,b:bal(d.id)}});$('rSales').textContent=rs(rows.reduce((a,x)=>a+x.sale,0));$('rPaid').textContent=rs(rows.reduce((a,x)=>a+x.paid,0));$('rProfit').textContent=rs(rows.reduce((a,x)=>a+x.profit,0));let net=rows.reduce((a,x)=>a+x.b,0);$('rBalance').textContent=(net<0?'Advance ':'Udhaar ')+rs(Math.abs(net));$('reportRows').innerHTML=rows.filter(x=>x.sale||x.paid||x.b||x.profit).map(x=>`<tr><td>#${x.d.no} ${esc(x.d.name)}</td><td>${rs(x.sale)}</td><td>${rs(x.paid)}</td><td>${rs(x.profit)}</td><td>${x.b<0?'- ':''}${rs(Math.abs(x.b))}</td></tr>`).join('')}
 function csv(rows,name){let c='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $('exportAll').onclick=()=>csv([['Date','Dealer','Type','Quantity','Amount','Profit','Details'],...db.entries.map(x=>[x.date,db.dealers.find(d=>d.id===x.dealer)?.name,x.type,x.qty,x.amount,x.profit,x.note])],'dairylac_entries.csv');
 $('exportDealer').onclick=()=>csv([['Dealer No','Name','Balance','Profit'],...db.dealers.map(d=>[d.no,d.name,bal(d.id),sums(d.id).profit])],'dairylac_dealers.csv');
 $('search').oninput=render;$('monthPick').onchange=renderReport;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new Date().toISOString().slice(0,7);toggleEntry();render();
-</script><script type="module">
+</script>
+
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import {
     getFirestore,
-    collection,
-    addDoc,
-    deleteDoc,
     doc,
+    setDoc,
     onSnapshot,
-    query,
-    orderBy,
     serverTimestamp
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -137,38 +224,53 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
   };
 
   const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  const khataRef = collection(db, "ammar_khata_entries");
+  const dbCloud = getFirestore(app);
+  const stateDocRef = doc(dbCloud, "ammar_khata_entries", "main_ledger");
 
-  // ورکر کا نام (پہلی بار پوچھ کر فون میں محفوظ کرے گا)
   let workerName = localStorage.getItem("ammar_worker_name");
   if (!workerName) {
-    workerName = prompt("اپنا نام لکھیں (ورکر کا نام):") || "Worker";
+    workerName = prompt("Apna naam likhein (Worker ka naam):") || "Worker";
     localStorage.setItem("ammar_worker_name", workerName);
   }
 
-  // نئی انٹری سیو کرنے کا فنکشن
-  window.saveKhataOnline = async function (entryData) {
-    await addDoc(khataRef, {
-      ...entryData,
-      workerName,
-      createdAt: serverTimestamp()
-    });
+  // اوپر والا پرانا نوٹس بدل کر لائیو سنک کا پیغام دکھانا
+  const notice = document.querySelector(".notice, [class*='notice'], .warn, .alert");
+  if (notice) {
+    notice.textContent = "Live Cloud Sync ON: Data Firebase Firestore par sab workers ke saath sync ho raha hai.";
+  }
+
+  let lastLocalWrite = 0;
+
+  window.syncKhataToCloud = async function(currentDb, meta = {}) {
+    try {
+      lastLocalWrite = Date.now();
+      await setDoc(stateDocRef, {
+        dealers: currentDb.dealers || [],
+        entries: currentDb.entries || [],
+        lastWorker: workerName,
+        lastAction: meta.action || "sync",
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } catch (err) {
+      console.error("Firestore sync error:", err);
+    }
   };
 
-  // انٹری ڈیلیٹ کرنے کا فنکشن
-  window.deleteKhataOnline = async function (id) {
-    await deleteDoc(doc(db, "ammar_khata_entries", id));
-  };
+  onSnapshot(stateDocRef, (snap) => {
+    if (!snap.exists()) {
+      if (db.dealers.length || db.entries.length) {
+        window.syncKhataToCloud(db, { action: "initial_seed" });
+      }
+      return;
+    }
+    if (Date.now() - lastLocalWrite < 1200) return;
 
-  // لائیو سنک: کوئی بھی ورکر کچھ بدلے تو سب کو فوراً نظر آئے
-  const q = query(khataRef, orderBy("createdAt", "desc"));
-  onSnapshot(q, (snapshot) => {
-    const entries = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-    window.latestKhataEntries = entries;
-    if (typeof window.renderKhata === "function") {
-      window.renderKhata(entries);
+    const data = snap.data();
+    if (typeof window.applyRemoteKhataState === "function") {
+      window.applyRemoteKhataState({
+        dealers: data.dealers || [],
+        entries: data.entries || []
+      });
     }
   });
 </script>
-</body></html>
