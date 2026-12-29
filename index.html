@@ -11,6 +11,8 @@
 <header><h1>AMMAR &amp; BROTHER</h1><p>DAIRYLAC Dealer Khata</p></header>
 <main>
 <div class="notice">Data isi mobile/browser mein save hota hai. Safety ke liye Backup se CSV export karte rahen.</div>
+<div id="workerPresenceBar" style="margin:8px 0;font-size:13px;"></div>
+<div id="workerLoginLog" style="margin-bottom:10px;font-size:12px;opacity:0.85;"></div>
 <section class="stats">
 <div class="stat"><small>Total Dealers</small><strong id="sCount">0 / 50</strong></div>
 <div class="stat"><small>Total Udhaar</small><strong id="sDue">Rs. 0</strong></div>
@@ -48,7 +50,13 @@
 </section>
 <section id="detail" class="panel hidden">
 <button class="secondary back" id="backBtn">← Wapas Dealers par</button>
-<div class="actions" style="justify-content:space-between;align-items:center"><div><h2 id="dName">Dealer</h2><div class="muted" id="dNumber"></div></div><button class="secondary" id="editDealer">Edit Dealer</button></div>
+<div class="actions" style="justify-content:space-between;align-items:center">
+  <div><h2 id="dName">Dealer</h2><div class="muted" id="dNumber"></div></div>
+  <div class="actions" style="margin-top:0">
+    <button class="secondary" id="editDealer">Edit Dealer</button>
+    <button class="secondary" id="deleteDealer">Delete Dealer</button>
+  </div>
+</div>
 <div class="stats" style="margin:12px 0">
 <div class="stat"><small>Total Mal / Sale</small><strong id="dSales">Rs. 0</strong></div>
 <div class="stat"><small>Total Jama Payment</small><strong id="dPaid">Rs. 0</strong></div>
@@ -82,6 +90,7 @@ const KEY='dairylac_ledger_roman_v2';
 let db=JSON.parse(localStorage.getItem(KEY)||'null')||{dealers:[],entries:[]};
 let active=null;
 let isApplyingRemote=false;
+window.latestWorkerPresence=[];
 
 const $=id=>document.getElementById(id),
       num=n=>Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2}),
@@ -113,6 +122,23 @@ window.applyRemoteKhataState=function(remoteDb){
 
 function show(tab){['home','detail','master','report','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
 
+function renderWorkerPresence(){
+  const bar=$('workerPresenceBar'),logBox=$('workerLoginLog');
+  const list=Array.isArray(window.latestWorkerPresence)?window.latestWorkerPresence:[];
+  if(!bar&&!logBox)return;
+  const now=Date.now(),activeWorkers=[];
+  const rows=list.map(w=>{
+    const seenMs=w.lastSeen?.toMillis?w.lastSeen.toMillis():(w.lastSeenMs||0);
+    const loginMs=w.lastLoginAt?.toMillis?w.lastLoginAt.toMillis():(w.lastLoginMs||0);
+    const isOnline=seenMs&&(now-seenMs<120000);
+    if(isOnline)activeWorkers.push(w.name||'Worker');
+    const loginText=loginMs?new Date(loginMs).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'}):'-';
+    return `<div>${isOnline?'🟢':'⚪'} <strong>${esc(w.name||'Worker')}</strong> — ${isOnline?'Online':'Offline'} (Login: ${loginText})</div>`;
+  });
+  if(bar)bar.innerHTML=activeWorkers.length?`<strong>Online Workers:</strong> ${activeWorkers.map(esc).join(', ')}`:`<strong>Online Workers:</strong> کوئی ورکر ابھی لائیو نہیں`;
+  if(logBox)logBox.innerHTML=rows.join('')||'ابھی کسی ورکر کا لاگ ان ریکارڈ نہیں۔';
+}
+
 function render(){
  $('sCount').textContent=db.dealers.length+' / 50';
  let mb=db.entries.reduce((a,x)=>a+(x.type==='sale'?x.amount:-x.amount),0);
@@ -125,6 +151,7 @@ function render(){
  let q=$('search').value.toLowerCase();
  $('dealerList').innerHTML=db.dealers.filter(d=>d.name.toLowerCase().includes(q)||String(d.no).includes(q)).map(d=>{let b=bal(d.id);return `<div class="dealer" onclick="openDealer('${d.id}')"><div><strong>Dealer #${d.no} — ${esc(d.name)}</strong><span class="muted">Tap karein aur complete khata dekhein</span></div><div style="text-align:right"><strong class="${b>0?'due':b<0?'advance':''}">${rs(Math.abs(b))}</strong><span class="pill">${b>0?'Udhaar':b<0?'Advance':'Clear'}</span></div></div>`}).join('')||'<div class="empty">Abhi koi dealer add nahi hua. Upar naam likh kar Add Dealer dabayein.</div>';
  renderReport();
+ renderWorkerPresence();
  if(active)renderDetail();
  if(!$('master').classList.contains('hidden'))renderMaster();
 }
@@ -173,6 +200,17 @@ $('editDealer').onclick=()=>{
  let d=db.dealers.find(x=>x.id===active),n=prompt('Dealer ka naam edit karein:',d.name);
  if(n&&n.trim()){d.name=n.trim();persist({action:'edit_dealer',dealerId:d.id})}
 };
+$('deleteDealer').onclick=()=>{
+ if(!active)return alert('Pehle kisi dealer ko open karein.');
+ let d=db.dealers.find(x=>x.id===active);if(!d)return;
+ if(!confirm(`Kya aap "${d.name}" aur is ki tamam entries delete karna chahte hain?`))return;
+ db.dealers=db.dealers.filter(x=>x.id!==active);
+ db.entries=db.entries.filter(x=>x.dealer!==active);
+ active=null;
+ show('home');
+ persist({action:'delete_dealer',dealerId:d.id});
+ alert('Dealer delete ho gaya.');
+};
 
 function toggleEntry(){let sale=$('eType').value==='sale';['qtyBox','rateBox','costBox'].forEach(id=>$(id).classList.toggle('hidden',!sale));$('amountBox').classList.toggle('hidden',sale);$('calcPreview').textContent=sale?'Sale Amount = Quantity × Sale Rate. Profit = Quantity × (Sale Rate − Company Cost).':'Yahan received payment enter karein; yeh dealer ke balance se minus hogi.'}
 $('eType').onchange=toggleEntry;
@@ -209,6 +247,7 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
   import {
     getFirestore,
     doc,
+    collection,
     setDoc,
     onSnapshot,
     serverTimestamp
@@ -226,6 +265,7 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
   const app = initializeApp(firebaseConfig);
   const dbCloud = getFirestore(app);
   const stateDocRef = doc(dbCloud, "ammar_khata_entries", "main_ledger");
+  const presenceColRef = collection(dbCloud, "worker_presence");
 
   let workerName = localStorage.getItem("ammar_worker_name");
   if (!workerName) {
@@ -233,11 +273,48 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
     localStorage.setItem("ammar_worker_name", workerName);
   }
 
-  // اوپر والا پرانا نوٹس بدل کر لائیو سنک کا پیغام دکھانا
+  const deviceId = localStorage.getItem("ammar_device_id") || (() => {
+    const id = Math.random().toString(36).slice(2, 8);
+    localStorage.setItem("ammar_device_id", id);
+    return id;
+  })();
+  const safeWorkerId = `${workerName.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "worker"}_${deviceId}`;
+  const myPresenceRef = doc(dbCloud, "worker_presence", safeWorkerId);
+
   const notice = document.querySelector(".notice, [class*='notice'], .warn, .alert");
   if (notice) {
     notice.textContent = "Live Cloud Sync ON: Data Firebase Firestore par sab workers ke saath sync ho raha hai.";
   }
+
+  async function reportWorkerPresence(isLogin = false) {
+    try {
+      const payload = {
+        name: workerName,
+        lastSeen: serverTimestamp(),
+        lastSeenMs: Date.now()
+      };
+      if (isLogin) {
+        payload.lastLoginAt = serverTimestamp();
+        payload.lastLoginMs = Date.now();
+      }
+      await setDoc(myPresenceRef, payload, { merge: true });
+    } catch (err) {
+      console.error("Presence sync error:", err);
+    }
+  }
+
+  reportWorkerPresence(true);
+  setInterval(() => reportWorkerPresence(false), 45000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) reportWorkerPresence(false);
+  });
+
+  onSnapshot(presenceColRef, (snap) => {
+    window.latestWorkerPresence = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (typeof renderWorkerPresence === "function") {
+      renderWorkerPresence();
+    }
+  });
 
   let lastLocalWrite = 0;
 
@@ -274,3 +351,5 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
     }
   });
 </script>
+</body>
+</html>
