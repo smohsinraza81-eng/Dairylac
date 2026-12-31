@@ -5,16 +5,30 @@
 <meta name="theme-color" content="#123b32"><title>AMMAR &amp; BROTHER - DAIRYLAC Dealer Khata</title>
 <style>
 :root{--g:#123b32;--bg:#f3f6f4;--line:#dce5df;--muted:#66736d;--red:#b42318;--green:#067647}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,system-ui,sans-serif;color:#17211c}header{background:var(--g);color:#fff;padding:17px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d7e8df;font-size:13px}main{max-width:980px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:5px}.muted{color:var(--muted);font-size:13px}h2{font-size:18px;margin:0 0 12px}nav{display:flex;gap:7px;overflow:auto;margin:12px 0}button{border:0;border-radius:9px;padding:10px 13px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;font-size:14px}nav button,.secondary{background:#e7eee9;color:var(--g)}nav button.active{background:var(--g);color:#fff}label{display:block;font-size:13px;margin:9px 0 4px}input,select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font-size:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.dealer{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);gap:8px;cursor:pointer}.dealer:last-child{border:0}.dealer strong{display:block}.pill{font-size:12px;border-radius:20px;padding:4px 8px;background:#eaf2ed;white-space:nowrap}.due{color:var(--red)}.advance{color:var(--green)}.notice{background:#fff8e6;border:1px solid #f4d58b;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:660px}td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}th{background:#f1f5f2}.back{margin-bottom:10px}.bigbalance{font-size:24px;font-weight:700;margin:5px 0}.empty{text-align:center;color:var(--muted);padding:22px 8px}.btn-sm{padding:6px 10px;font-size:12px;border-radius:7px}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,system-ui,sans-serif;color:#17211c}header{background:var(--g);color:#fff;padding:17px}header h1{font-size:21px;margin:0 0 5px}header p{margin:0;color:#d7e8df;font-size:13px}main{max-width:980px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:5px}.muted{color:var(--muted);font-size:13px}h2{font-size:18px;margin:0 0 12px}nav{display:flex;gap:7px;overflow:auto;margin:12px 0}button{border:0;border-radius:9px;padding:10px 13px;background:var(--g);color:#fff;font-weight:600;cursor:pointer;font-size:14px}nav button,.secondary{background:#e7eee9;color:var(--g)}nav button.active{background:var(--g);color:#fff}label{display:block;font-size:13px;margin:9px 0 4px}input,select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font-size:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.full{grid-column:1/-1}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.dealer{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line);gap:8px;cursor:pointer}.dealer:last-child{border:0}.dealer strong{display:block}.pill{font-size:12px;border-radius:20px;padding:4px 8px;background:#eaf2ed;white-space:nowrap}.due{color:var(--red)}.advance{color:var(--green)}.notice{background:#fff8e6;border:1px solid #f4d58b;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:660px}td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}th{background:#f1f5f2}.back{margin-bottom:10px}.empty{text-align:center;color:var(--muted);padding:22px 8px}.btn-sm{padding:6px 10px;font-size:12px;border-radius:7px}.worker-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed #e2eae5}.worker-row:last-child{border-bottom:0}.modal-backdrop{position:fixed;inset:0;background:rgba(12,24,19,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}.modal-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.22)}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body>
+<div id="workerModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2 style="margin-bottom:6px">Worker Login</h2>
+    <p class="muted" style="margin:0 0 10px">آگے بڑھنے سے پہلے اپنا نام لکھیں۔</p>
+    <label for="workerNameInput">Worker ka naam</label>
+    <input id="workerNameInput" placeholder="Misal: Ali / Bilal" autocomplete="off">
+    <div class="actions">
+      <button id="workerLoginBtn" style="width:100%">Login / Start</button>
+    </div>
+  </div>
+</div>
 <header><h1>AMMAR &amp; BROTHER</h1><p>DAIRYLAC Dealer Khata</p></header>
 <main>
 <div class="notice">Data isi mobile/browser mein save hota hai. Safety ke liye Backup se CSV export karte rahen.</div>
-<div id="workerPresenceBar" style="margin:8px 0;font-size:13px;"></div>
-<div id="workerLoginLog" style="margin-bottom:10px;font-size:12px;opacity:0.85;"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0">
+  <div id="workerPresenceBar" style="font-size:13px;"></div>
+  <button class="secondary btn-sm" id="switchWorkerBtn" type="button">Switch Worker</button>
+</div>
+<div id="workerLoginLog" style="margin-bottom:10px;font-size:12px;opacity:0.9;"></div>
 <section class="stats">
-<div class="stat"><small>Total Dealers</small><strong id="sCount">0 / 50</strong></div>
+<div class="stat"><small>Total Dealers</small><strong id="sCount">0 / 100</strong></div>
 <div class="stat"><small>Total Udhaar</small><strong id="sDue">Rs. 0</strong></div>
 <div class="stat"><small>Total Advance</small><strong id="sAdv">Rs. 0</strong></div>
 <div class="stat"><small>Total Profit</small><strong id="sProfit">Rs. 0</strong></div>
@@ -31,7 +45,7 @@
 <div class="grid">
 <div class="full"><label>Dealer ka naam</label><input id="newName" placeholder="Dealer ka naam likhein"></div>
 </div>
-<div class="actions"><button id="addDealer">+ Add Dealer</button><span class="muted" id="limitText">Aap maximum 50 dealers add kar sakte hain.</span></div>
+<div class="actions"><button id="addDealer">+ Add Dealer</button><span class="muted" id="limitText">Aap maximum 100 dealers add kar sakte hain.</span></div>
 <div style="margin-top:14px"><input id="search" placeholder="Dealer search karein..."></div>
 <div id="dealerList"></div>
 </section>
@@ -87,6 +101,8 @@
 </main>
 <script>
 const KEY='dairylac_ledger_roman_v2';
+const MAX_DEALERS=100;
+const MAX_WORKERS=7;
 let db=JSON.parse(localStorage.getItem(KEY)||'null')||{dealers:[],entries:[]};
 let active=null;
 let editingEntryId=null;
@@ -133,32 +149,55 @@ window.applyRemoteKhataState=function(remoteDb){
 
 function show(tab){['home','detail','master','report','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab))}
 
+function openWorkerModal(prefill=''){
+  const modal=$('workerModal'),input=$('workerNameInput');
+  input.value=prefill||'';
+  modal.classList.remove('hidden');
+  setTimeout(()=>input.focus(),50);
+}
+
+function closeWorkerModal(){
+  $('workerModal').classList.add('hidden');
+}
+
 function renderWorkerPresence(){
   const bar=$('workerPresenceBar'),logBox=$('workerLoginLog');
   const list=Array.isArray(window.latestWorkerPresence)?window.latestWorkerPresence:[];
   if(!bar&&!logBox)return;
   const now=Date.now(),activeWorkers=[];
-  const rows=list.map(w=>{
+  const visibleList=list.slice(0,MAX_WORKERS);
+  const currentName=localStorage.getItem('ammar_worker_name')||'';
+  const rows=visibleList.map(w=>{
     const seenMs=w.lastSeen?.toMillis?w.lastSeen.toMillis():(w.lastSeenMs||0);
     const loginMs=w.lastLoginAt?.toMillis?w.lastLoginAt.toMillis():(w.lastLoginMs||0);
     const isOnline=seenMs&&(now-seenMs<120000);
     if(isOnline)activeWorkers.push(w.name||'Worker');
     const loginText=loginMs?new Date(loginMs).toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'}):'-';
-    return `<div>${isOnline?'🟢':'⚪'} <strong>${esc(w.name||'Worker')}</strong> — ${isOnline?'Online':'Offline'} (Login: ${loginText})</div>`;
+    return `<div class="worker-row"><span>${isOnline?'🟢':'⚪'} <strong>${esc(w.name||'Worker')}</strong> — ${isOnline?'Online':'Offline'} (Login: ${loginText})</span><button class="secondary btn-sm" onclick="deleteWorker('${esc(w.id)}','${esc(w.name||'Worker')}')">Delete</button></div>`;
   });
-  if(bar)bar.innerHTML=activeWorkers.length?`<strong>Online Workers:</strong> ${activeWorkers.map(esc).join(', ')}`:`<strong>Online Workers:</strong> کوئی ورکر ابھی لائیو نہیں`;
+  if(bar)bar.innerHTML=`<strong>Active Worker:</strong> ${esc(currentName||'None')} · <strong>Online (${activeWorkers.length}/${MAX_WORKERS}):</strong> `+(activeWorkers.length?activeWorkers.map(esc).join(', '):'کوئی ورکر ابھی لائیو نہیں');
   if(logBox)logBox.innerHTML=rows.join('')||'ابھی کسی ورکر کا لاگ ان ریکارڈ نہیں۔';
 }
 
+window.deleteWorker=async function(workerId,workerName){
+  if(!workerId)return;
+  if(!confirm(`کیا آپ ورکر "${workerName}" کو ڈیلیٹ کرنا چاہتے ہیں؟`))return;
+  if(typeof window.deleteWorkerFromCloud==='function'){
+    await window.deleteWorkerFromCloud(workerId);
+  }
+  window.latestWorkerPresence=(window.latestWorkerPresence||[]).filter(w=>w.id!==workerId);
+  renderWorkerPresence();
+};
+
 function render(){
- $('sCount').textContent=db.dealers.length+' / 50';
+ $('sCount').textContent=db.dealers.length+' / '+MAX_DEALERS;
  let mb=db.entries.reduce((a,x)=>a+(x.type==='sale'?x.amount:-x.amount),0);
  $('masterBalance').textContent=(mb<0?'- ':'')+rs(Math.abs(mb));
  $('sDue').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,bal(d.id)),0));
  $('sAdv').textContent=rs(db.dealers.reduce((a,d)=>a+Math.max(0,-bal(d.id)),0));
  $('sProfit').textContent=rs(db.entries.reduce((a,x)=>a+x.profit,0));
- $('addDealer').disabled=db.dealers.length>=50;
- $('limitText').textContent=db.dealers.length>=50?'Dealer limit poori ho gayi hai.':'Aap maximum 50 dealers add kar sakte hain.';
+ $('addDealer').disabled=db.dealers.length>=MAX_DEALERS;
+ $('limitText').textContent=db.dealers.length>=MAX_DEALERS?'Dealer limit poori ho gayi hai.':'Aap maximum '+MAX_DEALERS+' dealers add kar sakte hain.';
  let q=$('search').value.toLowerCase();
  $('dealerList').innerHTML=db.dealers.filter(d=>d.name.toLowerCase().includes(q)||String(d.no).includes(q)).map(d=>{let b=bal(d.id);return `<div class="dealer" onclick="openDealer('${d.id}')"><div><strong>Dealer #${d.no} — ${esc(d.name)}</strong><span class="muted">Tap karein aur complete khata dekhein</span></div><div style="text-align:right"><strong class="${b>0?'due':b<0?'advance':''}">${rs(Math.abs(b))}</strong><span class="pill">${b>0?'Udhaar':b<0?'Advance':'Clear'}</span></div></div>`}).join('')||'<div class="empty">Abhi koi dealer add nahi hua. Upar naam likh kar Add Dealer dabayein.</div>';
  renderReport();
@@ -170,7 +209,7 @@ function render(){
 $('addDealer').onclick=()=>{
  let name=$('newName').value.trim();
  if(!name)return alert('Dealer ka naam likhein.');
- if(db.dealers.length>=50)return alert('Maximum 50 dealers add ho sakte hain.');
+ if(db.dealers.length>=MAX_DEALERS)return alert('Maximum '+MAX_DEALERS+' dealers add ho sakte hain.');
  let no=db.dealers.length?Math.max(...db.dealers.map(d=>d.no))+1:1;
  let d={id:Date.now().toString(),no,name,addedBy:localStorage.getItem('ammar_worker_name')||'Worker'};
  db.dealers.push(d);
@@ -304,6 +343,19 @@ $('exportAll').onclick=()=>csv([['Date','Dealer','Type','Quantity','Amount','Pro
 $('exportDealer').onclick=()=>csv([['Dealer No','Name','Balance','Profit'],...db.dealers.map(d=>[d.no,d.name,bal(d.id),sums(d.id).profit])],'dairylac_dealers.csv');
 $('search').oninput=render;$('monthPick').onchange=renderReport;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new Date().toISOString().slice(0,7);toggleEntry();render();
+
+const savedWorker=localStorage.getItem('ammar_worker_name');
+if(savedWorker && savedWorker.trim()){closeWorkerModal();}else{openWorkerModal('');}
+$('switchWorkerBtn').onclick=()=>openWorkerModal(localStorage.getItem('ammar_worker_name')||'');
+$('workerLoginBtn').onclick=()=>{
+  const name=$('workerNameInput').value.trim();
+  if(!name)return alert('براہِ کرم اپنا نام لکھیں۔');
+  localStorage.setItem('ammar_worker_name',name);
+  closeWorkerModal();
+  renderWorkerPresence();
+  if(typeof window.setActiveWorkerAndSync==='function'){window.setActiveWorkerAndSync(name);}
+};
+$('workerNameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('workerLoginBtn').click();});
 </script>
 
 <script type="module">
@@ -313,6 +365,8 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
     doc,
     collection,
     setDoc,
+    deleteDoc,
+    getDocs,
     onSnapshot,
     serverTimestamp
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -326,32 +380,53 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
     appId: "1:71799930672:web:3117a14413b228414f92f5"
   };
 
+  const MAX_WORKERS = 7;
   const app = initializeApp(firebaseConfig);
   const dbCloud = getFirestore(app);
   const stateDocRef = doc(dbCloud, "ammar_khata_entries", "main_ledger");
   const presenceColRef = collection(dbCloud, "worker_presence");
-
-  let workerName = localStorage.getItem("ammar_worker_name");
-  if (!workerName) {
-    workerName = prompt("Apna naam likhein (Worker ka naam):") || "Worker";
-    localStorage.setItem("ammar_worker_name", workerName);
-  }
 
   const deviceId = localStorage.getItem("ammar_device_id") || (() => {
     const id = Math.random().toString(36).slice(2, 8);
     localStorage.setItem("ammar_device_id", id);
     return id;
   })();
-  const safeWorkerId = `${workerName.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "worker"}_${deviceId}`;
-  const myPresenceRef = doc(dbCloud, "worker_presence", safeWorkerId);
+
+  function getWorkerName(){
+    return (localStorage.getItem("ammar_worker_name") || "").trim();
+  }
+
+  function getPresenceRef(name){
+    const safeId = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "worker"}_${deviceId}`;
+    return doc(dbCloud, "worker_presence", safeId);
+  }
 
   const notice = document.querySelector(".notice, [class*='notice'], .warn, .alert");
   if (notice) {
-    notice.textContent = "Live Cloud Sync ON: Data Firebase Firestore par sab workers ke saath sync ho raha hai.";
+    notice.textContent = "Live Cloud Sync ON: Data Firebase Firestore par sab workers (max 7) ke saath sync ho raha hai.";
   }
 
-  async function reportWorkerPresence(isLogin = false) {
+  window.deleteWorkerFromCloud = async function(workerId) {
     try {
+      await deleteDoc(doc(dbCloud, "worker_presence", workerId));
+    } catch (err) {
+      console.error("Worker delete error:", err);
+      alert("Worker delete karne mein masla aaya.");
+    }
+  };
+
+  async function reportWorkerPresence(isLogin = false) {
+    const workerName = getWorkerName();
+    if (!workerName) return;
+    try {
+      const myPresenceRef = getPresenceRef(workerName);
+      const snap = await getDocs(presenceColRef);
+      const existingIds = snap.docs.map(d => d.id);
+      const isAlreadyRegistered = existingIds.includes(myPresenceRef.id);
+      if (!isAlreadyRegistered && existingIds.length >= MAX_WORKERS) {
+        alert(`Maximum ${MAX_WORKERS} workers allow hain. Naya worker add karne ke liye kisi purane worker ko Delete karein.`);
+        return;
+      }
       const payload = {
         name: workerName,
         lastSeen: serverTimestamp(),
@@ -367,10 +442,14 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
     }
   }
 
-  reportWorkerPresence(true);
+  window.setActiveWorkerAndSync = function(name){
+    if (name && name.trim()) reportWorkerPresence(true);
+  };
+
+  if (getWorkerName()) reportWorkerPresence(true);
   setInterval(() => reportWorkerPresence(false), 45000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) reportWorkerPresence(false);
+    if (!document.hidden && getWorkerName()) reportWorkerPresence(false);
   });
 
   onSnapshot(presenceColRef, (snap) => {
@@ -388,7 +467,7 @@ $('eDate').value=new Date().toISOString().slice(0,10);$('monthPick').value=new D
       await setDoc(stateDocRef, {
         dealers: currentDb.dealers || [],
         entries: currentDb.entries || [],
-        lastWorker: workerName,
+        lastWorker: getWorkerName() || "Worker",
         lastAction: meta.action || "sync",
         updatedAt: serverTimestamp()
       }, { merge: true });
